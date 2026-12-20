@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- SEO: edit these to match your studio (see README → "SEO & sharing") -->
+  <title>Orbit Studio — Branding &amp; Social Media Design</title>
+  <meta name="description" content="Independent design studio for brands, artists and creators. Branding, art direction and social media design." />
+  <meta property="og:title" content="Orbit Studio — Branding & Social Media Design" />
+  <meta property="og:description" content="Independent design studio for brands, artists and creators." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/og-image.jpg" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+  <link rel="stylesheet" href="vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/environments/RoomEnvironment.js": "./vendor/three/RoomEnvironment.js",
+        "gsap": "./vendor/gsap/index.js"
+      }
+    }
+  </script>
+</head>
+<body data-page="works">
+  <!-- LOADER -->
+  <div class="loader" id="loader">
+    <div class="loader__top"><span class="logo-svg"></span><span id="loaderLabel"></span></div>
+    <div class="loader__count"><span id="loaderCount">0</span><sup>%</sup></div>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- HEADER -->
+  <header class="hud hud--top">
+    <a href="#/" class="brand" aria-label="Home"><span class="logo-svg"></span></a>
+    <div class="clocks" id="clocks"></div>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#/" data-nav="works"></a>
+      <a href="#/about" data-nav="about"></a>
+      <a href="#/clients" data-nav="clients"></a>
+      <a href="#/contact" data-nav="contact"></a>
+    </nav>
+    <button class="sound" id="soundBtn" aria-pressed="false">
+      <span class="sound__label"></span>
+      <span class="sound__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+  </header>
+
+  <!-- FOOTER -->
+  <footer class="hud hud--bottom">
+    <div class="copy" id="copy"></div>
+    <div class="foot-center">
+      <span class="foot-hint" data-for="about" id="aboutHint"></span>
+      <div class="seg" data-for="clients" id="clientsMode">
+        <button class="is-on" data-mode="wave"></button>
+        <button data-mode="index"></button>
+      </div>
+      <span class="foot-hint" data-for="works" id="worksHint"></span>
+    </div>
+    <label class="zg" id="darkToggle">
+      <span id="darkLabel"></span>
+      <input type="checkbox" id="zgToggle" />
+      <i class="zg__track"><i class="zg__knob"></i></i>
+    </label>
+  </footer>
+
+  <main id="view">
+    <!-- WORKS -->
+    <section class="page page--works" data-page="works">
+      <h1 class="sr-only" id="worksH1"></h1>
+      <div class="works-clients">
+        <p class="micro" id="clientsIntro"></p>
+        <div class="works-clients__row" id="logoRow"></div>
+      </div>
+      <ul class="filters" id="filters"></ul>
+      <!-- Shown instead of the 3D gallery when WebGL is unavailable; also read by screen readers -->
+      <ul class="works-grid" id="worksList"></ul>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="page page--about" data-page="about">
+      <div class="about-scroll" id="aboutScroll">
+        <div class="about-hero">
+          <h1 class="giant" id="giant"></h1>
+        </div>
+        <div class="about-body" id="aboutBody"></div>
+        <div class="about-info" id="aboutInfo"></div>
+        <div class="about-end"><span class="logo-svg"></span></div>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="page page--clients" data-page="clients">
+      <h1 class="sr-only">Clients</h1>
+      <div class="cl-col cl-col--l" id="clLeft"></div>
+      <div class="cl-col cl-col--r" id="clRight"></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="page page--contact" data-page="contact">
+      <h1 class="sr-only">Contact</h1>
+      <div class="contact-item contact-item--l">
+        <span class="micro" id="emailLabel"></span>
+        <a class="big-link" id="mailLink" href="#"></a>
+      </div>
+      <div class="contact-item contact-item--r" id="phoneBlock">
+        <span class="micro" id="phoneLabel"></span>
+        <a class="big-link" id="phoneLink" href="#"></a>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+  </main>
+
+  <!-- PROJECT PANEL -->
+  <div class="project" id="project" aria-hidden="true">
+    <div class="project__veil" data-close></div>
+    <article class="project__panel" id="projectPanel" role="dialog" aria-modal="true" aria-labelledby="projTitle">
+      <aside class="project__info">
+        <button class="project__close" data-close aria-label="Close project">
+          <svg viewBox="0 0 20 20"><path d="M4 4l4 4M16 4l-4 4M4 16l4-4M16 16l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <h2 id="projTitle"></h2>
+        <p id="projDesc"></p>
+        <dl class="project__meta" id="projMeta"></dl>
+        <div class="project__spin"><span class="logo-svg"></span></div>
+      </aside>
+      <div class="project__media" id="projMedia"></div>
+    </article>
+  </div>
+
+  <!-- CURSOR LABEL -->
+  <div class="cursor" id="cursor" aria-hidden="true"><i></i><span id="cursorText"></span></div>
+
+  <noscript><p style="padding:40px;font-family:sans-serif">This portfolio needs JavaScript enabled.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
