@@ -848,10 +848,10 @@ addEventListener('pointermove', (e) => {
   }
 });
 addEventListener('pointerup', (e) => {
-  const wasDrag = drag.on && drag.moved > 6; drag.on = false;
+  const wasDrag = drag.on && drag.moved > (isTouch ? 14 : 6); drag.on = false;
   if (wasDrag || state.projectOpen || overUI(e.target)) return;
   if (state.page === 'works' && GL) {
-    if (isTouch) pickCard(e.clientX, e.clientY);
+    if (isTouch) pickCard(e.clientX, e.clientY, true);
     if (hovered) { Sound.blip(600, 0.12, 0.06); location.hash = `#/project/${hovered.p.slug}`; }
     else if (!Sound.on && !state.soundHintDismissed) Sound.set(true);
   }
@@ -864,14 +864,22 @@ addEventListener('keydown', (e) => {
 });
 
 const pickTargets = () => [blob, ...cards.map((c) => c.mesh)];
-const tmpN = new THREE.Vector3();
-function pickCard(cx, cy) {
+// Fingers are less precise than a mouse and the cards keep moving, so a tap also
+// tries a few points around the finger before giving up.
+const TAP_OFFSETS = [[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16], [12, 12], [-12, 12], [12, -12], [-12, -12]];
+function cardAt(cx, cy) {
   ndc.set((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const hit = raycaster.intersectObjects(pickTargets(), false)[0];
-  let c = hit?.object?.userData?.card || null;
-  if (c && c.mesh.material.uniforms.uOpacity.value < 0.35) c = null;
-  if (c && hit.face && tmpN.copy(hit.face.normal).transformDirection(c.mesh.matrixWorld).dot(raycaster.ray.direction) > 0) c = null; // back side
+  for (const hit of raycaster.intersectObjects(pickTargets(), false)) {
+    const c = hit.object.userData.card;
+    if (!c) return null; // the centre object is in front
+    if (c.mesh.material.uniforms.uOpacity.value >= 0.25) return c; // both faces are clickable
+  }
+  return null;
+}
+function pickCard(cx, cy, generous = false) {
+  let c = null;
+  for (const [dx, dy] of generous ? TAP_OFFSETS : TAP_OFFSETS.slice(0, 1)) { c = cardAt(cx + dx, cy + dy); if (c) break; }
   if (c !== hovered && c) Sound.blip(1900, 0.03, 0.03);
   hovered = c;
 }
